@@ -22,6 +22,8 @@ Thumbs.db
 # DEM folder
 data/processed/cop_dem_30m_utm32/
 
+# Ignore Raw folder
+data/raw/
 
 # Raster auxiliary and world files
 *.aux.xml

@@ -1,0 +1,8 @@
+2026-12-01 05:35:20,723 INFO Saved clipped dataset: GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782_ogbia.gpkg
+2026-12-01 05:35:20,776 INFO Processed GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg: 50 facilities
+2026-12-01 05:35:21,011 INFO Finished 1 files in 5.4 seconds
+2026-12-01 05:44:19,278 INFO Dissolved 13 ward polygons into one boundary
+2026-12-01 05:44:21,931 INFO Existing output found: GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782_ogbia.gpkg. Skipping save.
+2026-12-01 05:44:21,971 INFO Processed GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg: 50 facilities across 13 wards
+2026-12-01 05:44:22,098 INFO Saved ward-level summary: month-03\week-13\my_batch_summary.csv
+2026-12-01 05:44:22,102 INFO Finished processing 1 input files in 3.90 seconds
