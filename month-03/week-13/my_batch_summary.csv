@@ -1,15 +1,15 @@
-source_file,ward,facility_count,status,processing_time_seconds
-GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg,Ayama-Ward 4,3,done,2.69
-GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg,Emeyal-Ward 7,4,done,2.69
-GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg,Imiringi-Ward 8,5,done,2.69
-GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg,Kolo-Ward 9,4,done,2.69
-GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg,Ogbia-Ward 1,3,done,2.69
-GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg,Okodi-Ward 5,3,done,2.69
-GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg,Ologi-Ward 3,4,done,2.69
-GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg,Oloibiri-Ward 10,1,done,2.69
-GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg,Opume-Ward 11,2,done,2.69
-GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg,Otakeme-Ward 12,5,done,2.69
-GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg,Otuasega-Ward 6,4,done,2.69
-GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg,Otuabula-II-Ward 13,7,done,2.69
-GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg,Otuokpoti-Ward 2,5,done,2.69
-ALL DATASETS,TOTAL,50,completed,
+ward,facility_count,status,source_file
+Ayama-Ward 4,3,SKIPPED,health_facilities_ayama_ward_4.gpkg
+Emeyal-Ward 7,4,SKIPPED,health_facilities_emeyal_ward_7.gpkg
+Imiringi-Ward 8,5,COMPLETED,health_facilities_imiringi_ward_8.gpkg
+Kolo-Ward 9,4,SKIPPED,health_facilities_kolo_ward_9.gpkg
+Ogbia-Ward 1,3,SKIPPED,health_facilities_ogbia_ward_1.gpkg
+Okodi-Ward 5,3,SKIPPED,health_facilities_okodi_ward_5.gpkg
+Ologi-Ward 3,4,SKIPPED,health_facilities_ologi_ward_3.gpkg
+Oloibiri-Ward 10,1,SKIPPED,health_facilities_oloibiri_ward_10.gpkg
+Opume-Ward 11,2,SKIPPED,health_facilities_opume_ward_11.gpkg
+Otakeme-Ward 12,5,SKIPPED,health_facilities_otakeme_ward_12.gpkg
+Otuasega-Ward 6,4,SKIPPED,health_facilities_otuasega_ward_6.gpkg
+Otuabula-II-Ward 13,7,SKIPPED,health_facilities_otuabula_ii_ward_13.gpkg
+Otuokpoti-Ward 2,5,SKIPPED,health_facilities_otuokpoti_ward_2.gpkg
+TOTAL,50,SUMMARY,

@@ -1,13 +1,15 @@
 
 """
-Batch process nationwide health facilities for Ogbia LGA.
+Batch process the 13 Ogbia health-facility test GeoPackages.
 
 Operations:
-1. Reproject health facilities to EPSG:32632.
-2. Dissolve Ogbia ward boundaries.
-3. Clip health facilities to Ogbia.
-4. Count facilities within each original ward.
-5. Generate a ward-level batch summary CSV.
+1. Read each test GeoPackage.
+2. Validate its attribute fields.
+3. Reproject to EPSG:32632.
+4. Clip to the dissolved Ogbia boundary.
+5. Save each processed output.
+6. Skip outputs that have already been processed.
+7. Generate a summary containing facility counts for all 13 wards.
 
 Run from the root of the repository.
 """
@@ -19,13 +21,12 @@ from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 
-
 # --------------------------------------------------
 # 1. CONFIGURATION
 # --------------------------------------------------
 
-INPUT_FOLDER = Path("data/raw")
-INPUT_PATTERN = "GRID3_NGA_Health_Facilities*.gpkg"
+INPUT_FOLDER = Path("data/raw/health_facilities_test_data")
+INPUT_PATTERN = "*.gpkg"
 
 BOUNDARY_FILE = Path(
     "data/processed/Ogbia_Wards_utm32.gpkg"
@@ -44,297 +45,367 @@ LOG_FILE = Path(
 )
 
 WORKING_CRS = "EPSG:32632"
+
 WARD_FIELD = "ward"
 
-OVERWRITE = False
-
+# FIRST RUN: False
+# SECOND RUN: Change to True
+ALLOW_ALTERNATE_FIELDS = True
 
 # --------------------------------------------------
-# 2. PROCESS ONE DATASET
+# 2. LOGGING
+# --------------------------------------------------
+
+def setup_logging():
+
+    LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+    logging.basicConfig(
+        filename=LOG_FILE,
+        level=logging.INFO,
+        format="%(asctime)s - %(levelname)s - %(message)s",
+        filemode="a",
+        force=True
+    )
+
+    logging.info("=" * 60)
+    logging.info("Starting health-facility batch processing")
+
+# --------------------------------------------------
+# 3. IDENTIFY THE WARD FOR EACH INPUT FILE
+# --------------------------------------------------
+
+def identify_ward(gpkg_path, wards):
+
+    filename = "".join(
+        character.lower()
+        for character in gpkg_path.stem
+        if character.isalnum()
+    )
+
+    for ward_name in wards[WARD_FIELD].dropna():
+
+        normalized_ward = "".join(
+            character.lower()
+            for character in str(ward_name)
+            if character.isalnum()
+        )
+
+        if normalized_ward in filename:
+            return ward_name
+
+    # If the ward name is not in the filename,
+    # try reading it from the facility attributes.
+
+    facilities = gpd.read_file(gpkg_path)
+
+    for field in ["ward_standard", "ward_name"]:
+
+        if field in facilities.columns:
+
+            values = facilities[field].dropna()
+
+            if not values.empty:
+                return values.iloc[0]
+
+    return "Unknown"
+
+# --------------------------------------------------
+# 4. PROCESS ONE GEOPACKAGE
 # --------------------------------------------------
 
 def process_one(gpkg_path, wards, dissolved_boundary):
 
-    start = time.perf_counter()
+    start_time = time.time()
 
-    # Read nationwide health facilities
+    output_path = OUTPUT_FOLDER / f"{gpkg_path.stem}_ogbia.gpkg"
+
+    # Skip already processed files immediately.
+
+    if output_path.exists():
+
+        logging.info(
+            "SKIPPED: %s - output already exists",
+            gpkg_path.name
+        )
+
+        return None
+
+    # Read the input GeoPackage.
+
     facilities = gpd.read_file(gpkg_path)
 
-    # Reproject facilities to UTM Zone 32N
+    logging.info("Reading: %s", gpkg_path.name)
+
+    # Validate the facility attribute fields.
+
+    if (
+        "ward_standard" in facilities.columns
+        and "lga_standard" in facilities.columns
+    ):
+
+        logging.info(
+            "Using standard attribute fields for %s",
+            gpkg_path.name
+        )
+
+    elif (
+        ALLOW_ALTERNATE_FIELDS
+        and "ward_name" in facilities.columns
+        and "lga" in facilities.columns
+    ):
+
+        logging.info(
+            "Using alternate attribute fields for %s",
+            gpkg_path.name
+        )
+
+    else:
+
+        raise ValueError(
+            f"Required facility fields are missing in {gpkg_path.name}"
+        )
+
+    # Reproject facilities.
+
     facilities = facilities.to_crs(WORKING_CRS)
 
-    # Clip facilities to dissolved Ogbia boundary
+    # Clip facilities to the dissolved Ogbia boundary.
+
     clipped = gpd.clip(
         facilities,
         dissolved_boundary
     )
 
-    # Save clipped facilities
-    out_path = (
-        OUTPUT_FOLDER /
-        f"{gpkg_path.stem}_ogbia.gpkg"
+    # Save the clipped output.
+
+    clipped.to_file(
+        output_path,
+        driver="GPKG"
     )
 
-    if out_path.exists() and not OVERWRITE:
-        logging.info(
-            "Existing output found: %s. Skipping save.",
-            out_path.name
-        )
-    else:
-        clipped.to_file(
-            out_path,
-            driver="GPKG"
-        )
-
-        logging.info(
-            "Saved clipped dataset: %s",
-            out_path.name
-        )
-
-    # Spatially join facilities to original wards
-    joined = gpd.sjoin(
-        clipped,
-        wards[[WARD_FIELD, "geometry"]],
-        how="left",
-        predicate="within"
-    )
-
-    # Count facilities per ward
-    counts = (
-        joined.groupby(WARD_FIELD)
-        .size()
-        .rename("facility_count")
-    )
-
-    # Retain all wards, including those with zero facilities
-    ward_counts = wards[[WARD_FIELD]].copy()
-
-    ward_counts = ward_counts.merge(
-        counts,
-        left_on=WARD_FIELD,
-        right_index=True,
-        how="left"
-    )
-
-    ward_counts["facility_count"] = (
-        ward_counts["facility_count"]
-        .fillna(0)
-        .astype("int64")
-    )
-
-    # Calculate total facilities
-    total_facilities = ward_counts[
-        "facility_count"
-    ].sum()
-
-    elapsed = time.perf_counter() - start
+    processing_time = time.time() - start_time
 
     logging.info(
-        "Processed %s: %d facilities across %d wards",
+        "SUCCESS: %s - %s facilities saved in %.2f seconds",
         gpkg_path.name,
-        total_facilities,
-        len(ward_counts)
+        len(clipped),
+        processing_time
     )
 
-    return ward_counts, total_facilities, elapsed
-
+    return output_path
 
 # --------------------------------------------------
-# 3. MAIN BATCH PROCESS
+# 5. GENERATE SUMMARY FROM ALL EXISTING OUTPUTS
+# --------------------------------------------------
+
+def generate_summary(inputs, wards, statuses):
+
+    facility_counts = {
+        ward: 0
+        for ward in wards[WARD_FIELD].dropna()
+    }
+
+    summary_rows = []
+
+    for gpkg_path in inputs:
+
+        ward_name = identify_ward(gpkg_path, wards)
+
+        output_path = OUTPUT_FOLDER / f"{gpkg_path.stem}_ogbia.gpkg"
+
+        status = statuses.get(ward_name, "NOT PROCESSED")
+
+        if output_path.exists():
+
+            processed = gpd.read_file(output_path)
+
+            joined = gpd.sjoin(
+                processed,
+                wards[[WARD_FIELD, "geometry"]],
+                how="left",
+                predicate="within"
+            )
+
+            counts = joined[WARD_FIELD].value_counts()
+
+            for ward, count in counts.items():
+
+                if ward in facility_counts:
+                    facility_counts[ward] += int(count)
+
+            if status == "NOT PROCESSED":
+                status = "COMPLETED"
+
+        summary_rows.append({
+            "ward": ward_name,
+            "facility_count": None,
+            "status": status,
+            "source_file": gpkg_path.name
+        })
+
+    # Build one final row for each ward.
+
+    final_rows = []
+
+    for ward_name, count in facility_counts.items():
+
+        matching_status = next(
+            (
+                row["status"]
+                for row in summary_rows
+                if row["ward"] == ward_name
+            ),
+            "NOT PROCESSED"
+        )
+
+        matching_file = next(
+            (
+                row["source_file"]
+                for row in summary_rows
+                if row["ward"] == ward_name
+            ),
+            ""
+        )
+
+        final_rows.append({
+            "ward": ward_name,
+            "facility_count": count,
+            "status": matching_status,
+            "source_file": matching_file
+        })
+
+    final_rows.append({
+        "ward": "TOTAL",
+        "facility_count": sum(facility_counts.values()),
+        "status": "SUMMARY",
+        "source_file": ""
+    })
+
+    summary = pd.DataFrame(final_rows)
+
+    SUMMARY_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+    summary.to_csv(
+        SUMMARY_FILE,
+        index=False
+    )
+
+    logging.info("Summary saved to %s", SUMMARY_FILE)
+
+# --------------------------------------------------
+# 6. MAIN BATCH FUNCTION
 # --------------------------------------------------
 
 def main():
 
-    start = time.perf_counter()
+    start_time = time.time()
 
-    # Create output directories
-    OUTPUT_FOLDER.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    OUTPUT_FOLDER.mkdir(parents=True, exist_ok=True)
 
-    SUMMARY_FILE.parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    SUMMARY_FILE.parent.mkdir(parents=True, exist_ok=True)
 
-    LOG_FILE.parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    setup_logging()
 
-    # Configure logging
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s %(levelname)s %(message)s",
-        handlers=[
-            logging.FileHandler(
-                LOG_FILE,
-                encoding="utf-8"
-            ),
-            logging.StreamHandler()
-        ],
-        force=True
-    )
+    # Check boundary file.
 
-    logging.getLogger("pyogrio").setLevel(
-        logging.WARNING
-    )
-
-    # Validate boundary file
     if not BOUNDARY_FILE.exists():
         raise FileNotFoundError(
             f"Boundary file not found: {BOUNDARY_FILE}"
         )
 
-    # Read original ward boundaries
     wards = gpd.read_file(BOUNDARY_FILE)
 
     if WARD_FIELD not in wards.columns:
         raise ValueError(
-            f"Required field '{WARD_FIELD}' not found."
+            f"Boundary field '{WARD_FIELD}' not found"
         )
 
-    if wards[WARD_FIELD].isna().any():
-        raise ValueError(
-            "Some ward names are missing."
-        )
-
-    # Reproject ward boundaries
     wards = wards.to_crs(WORKING_CRS)
 
-    # Dissolve wards into one Ogbia boundary
     dissolved_boundary = wards.dissolve()
 
-    logging.info(
-        "Dissolved %d ward polygons into one boundary",
-        len(wards)
-    )
+    # Find all 13 test GeoPackages.
 
-    # Find input GeoPackages
-    input_files = sorted(
+    inputs = sorted(
         INPUT_FOLDER.glob(INPUT_PATTERN)
     )
 
-    if not input_files:
+    if not inputs:
         raise FileNotFoundError(
-            f"No matching GeoPackages found in {INPUT_FOLDER}"
+            f"No GeoPackages found in {INPUT_FOLDER}"
         )
 
-    results = []
+    logging.info("Found %s input GeoPackages", len(inputs))
 
-    # ----------------------------------------------
-    # BATCH PROCESSING LOOP
-    # ----------------------------------------------
+    statuses = {}
 
-    for gpkg_path in input_files:
+    # Process each input independently.
+
+    for index, gpkg_path in enumerate(inputs, start=1):
+
+        logging.info(
+            "Processing file %s of %s: %s",
+            index,
+            len(inputs),
+            gpkg_path.name
+        )
+
+        ward_name = identify_ward(gpkg_path, wards)
 
         try:
 
-            ward_counts, total, processing_time = (
-                process_one(
-                    gpkg_path,
-                    wards,
-                    dissolved_boundary
-                )
+            result = process_one(
+                gpkg_path,
+                wards,
+                dissolved_boundary
             )
 
-            # Add source filename and processing status
-            ward_counts.insert(
-                0,
-                "source_file",
-                gpkg_path.name
-            )
+            if result is None:
 
-            ward_counts["status"] = "done"
+                statuses[ward_name] = "SKIPPED"
 
-            ward_counts["processing_time_seconds"] = (
-                round(processing_time, 2)
-            )
+            else:
 
-            results.append(ward_counts)
+                statuses[ward_name] = "COMPLETED"
 
         except Exception as error:
 
+            statuses[ward_name] = "FAILED"
+
             logging.exception(
-                "Failed on %s",
-                gpkg_path.name
+                "FAILED: %s - %s",
+                gpkg_path.name,
+                error
             )
 
-            results.append(
-                pd.DataFrame([{
-                    "source_file": gpkg_path.name,
-                    "ward": None,
-                    "facility_count": None,
-                    "status": f"failed: {error}",
-                    "processing_time_seconds": None
-                }])
-            )
+            continue
 
-    # ----------------------------------------------
-    # 4. GENERATE WARD-LEVEL SUMMARY
-    # ----------------------------------------------
+    # Rebuild the summary using all existing outputs.
 
-    if results:
-
-        summary = pd.concat(
-            results,
-            ignore_index=True
-        )
-
-        # Calculate grand total for successful datasets
-        successful = summary[
-            summary["status"] == "done"
-        ]
-
-        if not successful.empty:
-
-            total_facilities = successful[
-                "facility_count"
-            ].sum()
-
-            total_row = pd.DataFrame([{
-                "source_file": "ALL DATASETS",
-                "ward": "TOTAL",
-                "facility_count": total_facilities,
-                "status": "completed",
-                "processing_time_seconds": None
-            }])
-
-            summary = pd.concat(
-                [summary, total_row],
-                ignore_index=True
-            )
-
-        # Save the main batch summary
-        summary.to_csv(
-            SUMMARY_FILE,
-            index=False
-        )
-
-        logging.info(
-            "Saved ward-level summary: %s",
-            SUMMARY_FILE
-        )
-
-        print("\nBATCH PROCESSING SUMMARY")
-        print(summary.to_string(index=False))
-
-    # ----------------------------------------------
-    # 5. EXECUTION TIME
-    # ----------------------------------------------
-
-    elapsed = time.perf_counter() - start
-
-    logging.info(
-        "Finished processing %d input files in %.2f seconds",
-        len(input_files),
-        elapsed
+    generate_summary(
+        inputs,
+        wards,
+        statuses
     )
 
+    elapsed_time = time.time() - start_time
+
+    logging.info(
+        "Batch processing completed in %.2f seconds",
+        elapsed_time
+    )
+
+    logging.info("Summary: %s", SUMMARY_FILE)
+
+    logging.info("Log: %s", LOG_FILE)
+
+    print("Batch processing completed.")
+    print(f"Summary: {SUMMARY_FILE}")
+    print(f"Log: {LOG_FILE}")
 
 # --------------------------------------------------
-# 6. RUN SCRIPT
+# 7. RUN MAIN
 # --------------------------------------------------
 
 if __name__ == "__main__":

@@ -1,8 +1,118 @@
-2026-12-01 05:35:20,723 INFO Saved clipped dataset: GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782_ogbia.gpkg
-2026-12-01 05:35:20,776 INFO Processed GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg: 50 facilities
-2026-12-01 05:35:21,011 INFO Finished 1 files in 5.4 seconds
-2026-12-01 05:44:19,278 INFO Dissolved 13 ward polygons into one boundary
-2026-12-01 05:44:21,931 INFO Existing output found: GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782_ogbia.gpkg. Skipping save.
-2026-12-01 05:44:21,971 INFO Processed GRID3_NGA_Health_Facilities_v4_0_-4115755665679114782.gpkg: 50 facilities across 13 wards
-2026-12-01 05:44:22,098 INFO Saved ward-level summary: month-03\week-13\my_batch_summary.csv
-2026-12-01 05:44:22,102 INFO Finished processing 1 input files in 3.90 seconds
+2026-12-02 09:54:28,887 - INFO - ============================================================
+2026-12-02 09:54:28,887 - INFO - Starting health-facility batch processing
+2026-12-02 09:54:30,015 - INFO - Found 13 input GeoPackages
+2026-12-02 09:54:30,016 - INFO - Processing file 1 of 13: health_facilities_ayama_ward_4.gpkg
+2026-12-02 09:54:30,035 - INFO - Reading: health_facilities_ayama_ward_4.gpkg
+2026-12-02 09:54:30,035 - INFO - Using standard attribute fields for health_facilities_ayama_ward_4.gpkg
+2026-12-02 09:54:30,200 - INFO - Created 3 records
+2026-12-02 09:54:30,250 - INFO - SUCCESS: health_facilities_ayama_ward_4.gpkg - 3 facilities saved in 0.23 seconds
+2026-12-02 09:54:30,251 - INFO - Processing file 2 of 13: health_facilities_emeyal_ward_7.gpkg
+2026-12-02 09:54:30,279 - INFO - Reading: health_facilities_emeyal_ward_7.gpkg
+2026-12-02 09:54:30,279 - INFO - Using standard attribute fields for health_facilities_emeyal_ward_7.gpkg
+2026-12-02 09:54:30,341 - INFO - Created 4 records
+2026-12-02 09:54:30,374 - INFO - SUCCESS: health_facilities_emeyal_ward_7.gpkg - 4 facilities saved in 0.12 seconds
+2026-12-02 09:54:30,374 - INFO - Processing file 3 of 13: health_facilities_imiringi_ward_8.gpkg
+2026-12-02 09:54:30,394 - INFO - Reading: health_facilities_imiringi_ward_8.gpkg
+2026-12-02 09:54:30,394 - ERROR - FAILED: health_facilities_imiringi_ward_8.gpkg - Required facility fields are missing in health_facilities_imiringi_ward_8.gpkg
+Traceback (most recent call last):
+  File "C:\Users\lenovo\Documents\GitHub\geodev-lab-project\month-03\week-13\my_batch.py", line 358, in main
+    result = process_one(
+        gpkg_path,
+        wards,
+        dissolved_boundary
+    )
+  File "C:\Users\lenovo\Documents\GitHub\geodev-lab-project\month-03\week-13\my_batch.py", line 165, in process_one
+    raise ValueError(
+        f"Required facility fields are missing in {gpkg_path.name}"
+    )
+ValueError: Required facility fields are missing in health_facilities_imiringi_ward_8.gpkg
+2026-12-02 09:54:30,397 - INFO - Processing file 4 of 13: health_facilities_kolo_ward_9.gpkg
+2026-12-02 09:54:30,414 - INFO - Reading: health_facilities_kolo_ward_9.gpkg
+2026-12-02 09:54:30,415 - INFO - Using standard attribute fields for health_facilities_kolo_ward_9.gpkg
+2026-12-02 09:54:30,467 - INFO - Created 4 records
+2026-12-02 09:54:30,500 - INFO - SUCCESS: health_facilities_kolo_ward_9.gpkg - 4 facilities saved in 0.10 seconds
+2026-12-02 09:54:30,500 - INFO - Processing file 5 of 13: health_facilities_ogbia_ward_1.gpkg
+2026-12-02 09:54:30,517 - INFO - Reading: health_facilities_ogbia_ward_1.gpkg
+2026-12-02 09:54:30,517 - INFO - Using standard attribute fields for health_facilities_ogbia_ward_1.gpkg
+2026-12-02 09:54:30,565 - INFO - Created 3 records
+2026-12-02 09:54:30,598 - INFO - SUCCESS: health_facilities_ogbia_ward_1.gpkg - 3 facilities saved in 0.10 seconds
+2026-12-02 09:54:30,598 - INFO - Processing file 6 of 13: health_facilities_okodi_ward_5.gpkg
+2026-12-02 09:54:30,616 - INFO - Reading: health_facilities_okodi_ward_5.gpkg
+2026-12-02 09:54:30,616 - INFO - Using standard attribute fields for health_facilities_okodi_ward_5.gpkg
+2026-12-02 09:54:30,666 - INFO - Created 3 records
+2026-12-02 09:54:30,698 - INFO - SUCCESS: health_facilities_okodi_ward_5.gpkg - 3 facilities saved in 0.10 seconds
+2026-12-02 09:54:30,699 - INFO - Processing file 7 of 13: health_facilities_ologi_ward_3.gpkg
+2026-12-02 09:54:30,716 - INFO - Reading: health_facilities_ologi_ward_3.gpkg
+2026-12-02 09:54:30,716 - INFO - Using standard attribute fields for health_facilities_ologi_ward_3.gpkg
+2026-12-02 09:54:30,765 - INFO - Created 4 records
+2026-12-02 09:54:30,795 - INFO - SUCCESS: health_facilities_ologi_ward_3.gpkg - 4 facilities saved in 0.10 seconds
+2026-12-02 09:54:30,795 - INFO - Processing file 8 of 13: health_facilities_oloibiri_ward_10.gpkg
+2026-12-02 09:54:30,813 - INFO - Reading: health_facilities_oloibiri_ward_10.gpkg
+2026-12-02 09:54:30,813 - INFO - Using standard attribute fields for health_facilities_oloibiri_ward_10.gpkg
+2026-12-02 09:54:30,851 - INFO - Created 1 records
+2026-12-02 09:54:30,884 - INFO - SUCCESS: health_facilities_oloibiri_ward_10.gpkg - 1 facilities saved in 0.09 seconds
+2026-12-02 09:54:30,884 - INFO - Processing file 9 of 13: health_facilities_opume_ward_11.gpkg
+2026-12-02 09:54:30,902 - INFO - Reading: health_facilities_opume_ward_11.gpkg
+2026-12-02 09:54:30,902 - INFO - Using standard attribute fields for health_facilities_opume_ward_11.gpkg
+2026-12-02 09:54:30,949 - INFO - Created 2 records
+2026-12-02 09:54:30,982 - INFO - SUCCESS: health_facilities_opume_ward_11.gpkg - 2 facilities saved in 0.10 seconds
+2026-12-02 09:54:30,983 - INFO - Processing file 10 of 13: health_facilities_otakeme_ward_12.gpkg
+2026-12-02 09:54:31,001 - INFO - Reading: health_facilities_otakeme_ward_12.gpkg
+2026-12-02 09:54:31,001 - INFO - Using standard attribute fields for health_facilities_otakeme_ward_12.gpkg
+2026-12-02 09:54:31,064 - INFO - Created 5 records
+2026-12-02 09:54:31,092 - INFO - SUCCESS: health_facilities_otakeme_ward_12.gpkg - 5 facilities saved in 0.11 seconds
+2026-12-02 09:54:31,093 - INFO - Processing file 11 of 13: health_facilities_otuabula_ii_ward_13.gpkg
+2026-12-02 09:54:31,114 - INFO - Reading: health_facilities_otuabula_ii_ward_13.gpkg
+2026-12-02 09:54:31,114 - INFO - Using standard attribute fields for health_facilities_otuabula_ii_ward_13.gpkg
+2026-12-02 09:54:31,161 - INFO - Created 7 records
+2026-12-02 09:54:31,194 - INFO - SUCCESS: health_facilities_otuabula_ii_ward_13.gpkg - 7 facilities saved in 0.10 seconds
+2026-12-02 09:54:31,194 - INFO - Processing file 12 of 13: health_facilities_otuasega_ward_6.gpkg
+2026-12-02 09:54:31,214 - INFO - Reading: health_facilities_otuasega_ward_6.gpkg
+2026-12-02 09:54:31,214 - INFO - Using standard attribute fields for health_facilities_otuasega_ward_6.gpkg
+2026-12-02 09:54:31,262 - INFO - Created 4 records
+2026-12-02 09:54:31,291 - INFO - SUCCESS: health_facilities_otuasega_ward_6.gpkg - 4 facilities saved in 0.10 seconds
+2026-12-02 09:54:31,291 - INFO - Processing file 13 of 13: health_facilities_otuokpoti_ward_2.gpkg
+2026-12-02 09:54:31,312 - INFO - Reading: health_facilities_otuokpoti_ward_2.gpkg
+2026-12-02 09:54:31,312 - INFO - Using standard attribute fields for health_facilities_otuokpoti_ward_2.gpkg
+2026-12-02 09:54:31,359 - INFO - Created 5 records
+2026-12-02 09:54:31,400 - INFO - SUCCESS: health_facilities_otuokpoti_ward_2.gpkg - 5 facilities saved in 0.11 seconds
+2026-12-02 09:54:32,222 - INFO - Summary saved to month-03\week-13\my_batch_summary.csv
+2026-12-02 09:54:32,223 - INFO - Batch processing completed in 3.34 seconds
+2026-12-02 09:54:32,223 - INFO - Summary: month-03\week-13\my_batch_summary.csv
+2026-12-02 09:54:32,223 - INFO - Log: month-03\week-13\my_batch_run.log
+2026-12-02 09:58:23,206 - INFO - ============================================================
+2026-12-02 09:58:23,208 - INFO - Starting health-facility batch processing
+2026-12-02 09:58:29,004 - INFO - Found 13 input GeoPackages
+2026-12-02 09:58:29,004 - INFO - Processing file 1 of 13: health_facilities_ayama_ward_4.gpkg
+2026-12-02 09:58:29,005 - INFO - SKIPPED: health_facilities_ayama_ward_4.gpkg - output already exists
+2026-12-02 09:58:29,006 - INFO - Processing file 2 of 13: health_facilities_emeyal_ward_7.gpkg
+2026-12-02 09:58:29,006 - INFO - SKIPPED: health_facilities_emeyal_ward_7.gpkg - output already exists
+2026-12-02 09:58:29,006 - INFO - Processing file 3 of 13: health_facilities_imiringi_ward_8.gpkg
+2026-12-02 09:58:29,032 - INFO - Reading: health_facilities_imiringi_ward_8.gpkg
+2026-12-02 09:58:29,032 - INFO - Using alternate attribute fields for health_facilities_imiringi_ward_8.gpkg
+2026-12-02 09:58:29,254 - INFO - Created 5 records
+2026-12-02 09:58:29,308 - INFO - SUCCESS: health_facilities_imiringi_ward_8.gpkg - 5 facilities saved in 0.30 seconds
+2026-12-02 09:58:29,308 - INFO - Processing file 4 of 13: health_facilities_kolo_ward_9.gpkg
+2026-12-02 09:58:29,311 - INFO - SKIPPED: health_facilities_kolo_ward_9.gpkg - output already exists
+2026-12-02 09:58:29,311 - INFO - Processing file 5 of 13: health_facilities_ogbia_ward_1.gpkg
+2026-12-02 09:58:29,312 - INFO - SKIPPED: health_facilities_ogbia_ward_1.gpkg - output already exists
+2026-12-02 09:58:29,312 - INFO - Processing file 6 of 13: health_facilities_okodi_ward_5.gpkg
+2026-12-02 09:58:29,313 - INFO - SKIPPED: health_facilities_okodi_ward_5.gpkg - output already exists
+2026-12-02 09:58:29,313 - INFO - Processing file 7 of 13: health_facilities_ologi_ward_3.gpkg
+2026-12-02 09:58:29,314 - INFO - SKIPPED: health_facilities_ologi_ward_3.gpkg - output already exists
+2026-12-02 09:58:29,314 - INFO - Processing file 8 of 13: health_facilities_oloibiri_ward_10.gpkg
+2026-12-02 09:58:29,315 - INFO - SKIPPED: health_facilities_oloibiri_ward_10.gpkg - output already exists
+2026-12-02 09:58:29,315 - INFO - Processing file 9 of 13: health_facilities_opume_ward_11.gpkg
+2026-12-02 09:58:29,316 - INFO - SKIPPED: health_facilities_opume_ward_11.gpkg - output already exists
+2026-12-02 09:58:29,316 - INFO - Processing file 10 of 13: health_facilities_otakeme_ward_12.gpkg
+2026-12-02 09:58:29,317 - INFO - SKIPPED: health_facilities_otakeme_ward_12.gpkg - output already exists
+2026-12-02 09:58:29,317 - INFO - Processing file 11 of 13: health_facilities_otuabula_ii_ward_13.gpkg
+2026-12-02 09:58:29,317 - INFO - SKIPPED: health_facilities_otuabula_ii_ward_13.gpkg - output already exists
+2026-12-02 09:58:29,317 - INFO - Processing file 12 of 13: health_facilities_otuasega_ward_6.gpkg
+2026-12-02 09:58:29,318 - INFO - SKIPPED: health_facilities_otuasega_ward_6.gpkg - output already exists
+2026-12-02 09:58:29,318 - INFO - Processing file 13 of 13: health_facilities_otuokpoti_ward_2.gpkg
+2026-12-02 09:58:29,319 - INFO - SKIPPED: health_facilities_otuokpoti_ward_2.gpkg - output already exists
+2026-12-02 09:58:30,084 - INFO - Summary saved to month-03\week-13\my_batch_summary.csv
+2026-12-02 09:58:30,084 - INFO - Batch processing completed in 6.88 seconds
+2026-12-02 09:58:30,084 - INFO - Summary: month-03\week-13\my_batch_summary.csv
+2026-12-02 09:58:30,084 - INFO - Log: month-03\week-13\my_batch_run.log
