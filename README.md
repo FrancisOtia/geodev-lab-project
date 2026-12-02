@@ -39,4 +39,4 @@ Built over twelve months (From September 2026 - August 2027) with GeoDev Lab Afr
 - Week 10: GeoPandas. Loaded, checked, joined and mapped my settlemnt layer in code.
 - Week 11: CRS checks and spatial operations
 - Week 12: Raster inspection, NDVI and zonal statistics
-- Week 13: Batch convert LGA faility files with logging
+- Week 13: Batch convert LGA health facility files with logging
